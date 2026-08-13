@@ -43,6 +43,10 @@ services:
       BUZZ_GIT_HOOK_HMAC_SECRET: ${BUZZ_GIT_HOOK_HMAC_SECRET:?Set BUZZ_GIT_HOOK_HMAC_SECRET}
       BUZZ_AUTO_MIGRATE: "true"
       BUZZ_GIT_CONFORMANCE_PROBE: "true"
+      # Advertise the dedicated auth-free pairing sidecar in NIP-11. Buzz
+      # Desktop otherwise falls back to this same /pair URL, but advertising it
+      # makes the deployment contract explicit for all clients.
+      BUZZ_PAIRING_RELAY_URL: "wss://${BUZZ_DOMAIN:?Set BUZZ_DOMAIN}/pair"
       BUZZ_REQUIRE_AUTH_TOKEN: "true"
       BUZZ_REQUIRE_RELAY_MEMBERSHIP: ${BUZZ_REQUIRE_RELAY_MEMBERSHIP:-true}
       BUZZ_ALLOW_NIP_OA_AUTH: "true"
@@ -72,6 +76,37 @@ services:
       retries: 12
       start_period: 45s
     restart: unless-stopped
+
+  # Ephemeral NIP-AB device-pairing relay. A phone starts pairing with a fresh
+  # key that is not a main-relay member yet, so pairing must not be handled by
+  # the authenticated relay above. The official image already ships this
+  # separate no-auth, no-persistence binary.
+  pair:
+    image: ghcr.io/block/buzz:${BUZZ_IMAGE_TAG:-main}
+    pull_policy: always
+    entrypoint: ["/usr/local/bin/buzz-pair-relay"]
+    environment:
+      BUZZ_PAIR_RELAY_BIND_ADDR: 0.0.0.0:5000
+    expose:
+      - "5000"
+    # The sidecar only speaks WebSocket upgrades and returns HTTP 400 to a
+    # normal GET, so readiness is a raw TCP check rather than an HTTP 200.
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/5000'"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.buzz-pair.entrypoints=https"
+      - "traefik.http.routers.buzz-pair.rule=Host(`${BUZZ_DOMAIN:?Set BUZZ_DOMAIN}`) && Path(`/pair`)"
+      - "traefik.http.routers.buzz-pair.priority=1000"
+      - "traefik.http.routers.buzz-pair.tls=true"
+      - "traefik.http.routers.buzz-pair.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.buzz-pair.service=buzz-pair"
+      - "traefik.http.services.buzz-pair.loadbalancer.server.port=5000"
 
   postgres:
     image: postgres:17-alpine
