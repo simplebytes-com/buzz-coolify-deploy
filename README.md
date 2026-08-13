@@ -47,10 +47,14 @@ not publish port 5000 on the host.
    S3-compatible bucket before deploying. Do not add a `BUZZ_IMAGE_TAG`
    override during normal operation; the reviewed value in
    `docker-compose.yaml` controls updates.
-6. Assign `https://YOUR_DOMAIN:3000` to the `buzz` service. The `:3000` tells
+6. Clear **Escape special characters in labels?** in the application's Docker
+   Compose settings. This allows Docker Compose to expand `BUZZ_DOMAIN` inside
+   the custom Traefik `/pair` rule; leaving it enabled makes the hostname
+   literal and `/pair` continues to reach the main relay with HTTP 404.
+7. Assign `https://YOUR_DOMAIN:3000` to the `buzz` service. The `:3000` tells
    Coolify which internal container port to proxy; the public URL still uses
    normal HTTPS on port 443.
-7. Deploy, then verify:
+8. Deploy, then verify:
 
    ```bash
    curl -fsS https://YOUR_DOMAIN/_liveness
