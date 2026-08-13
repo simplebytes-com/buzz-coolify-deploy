@@ -9,6 +9,8 @@
 - Added an exact, high-priority Traefik `/pair` route to the auth-free sidecar
   while keeping its port private.
 - Added deployment validation and operator documentation for the pairing path.
+- Documented the Coolify label-interpolation setting required for the Traefik
+  route to expand `BUZZ_DOMAIN` instead of treating it as literal text.
 
 ## 2026-07-30
 
