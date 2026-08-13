@@ -19,6 +19,21 @@ The stack includes fixes that are not yet available in stable Coolify:
    `curl` or `wget`.
 4. No custom Docker network is defined, so Coolify's proxy always uses the
    correct managed network.
+5. `buzz-pair-relay` runs as an ephemeral, auth-free sidecar and Traefik sends
+   only `wss://YOUR_DOMAIN/pair` to it, allowing Buzz Desktop to pair a phone.
+
+## Mobile device pairing
+
+Buzz mobile pairing cannot use the authenticated main relay: the phone begins
+with a fresh ephemeral key that is not a relay member yet. This stack therefore
+runs the dedicated `buzz-pair-relay` binary already bundled in the official
+Buzz image. It stores no history or pairing data and has no persistent volume.
+
+The main relay advertises `wss://YOUR_DOMAIN/pair` through NIP-11. A
+high-priority Traefik rule routes that exact path to the pairing sidecar on its
+private port 5000; every other path continues to use the main relay on port
+3000. Do not point `BUZZ_PAIRING_RELAY_URL` directly at the main relay and do
+not publish port 5000 on the host.
 
 ## One-time Coolify setup
 
@@ -40,9 +55,12 @@ The stack includes fixes that are not yet available in stable Coolify:
    ```bash
    curl -fsS https://YOUR_DOMAIN/_liveness
    curl -fsS https://YOUR_DOMAIN/_readiness
+   # A plain GET must return 400; 404 means /pair is still hitting the main relay.
+   test "$(curl -sS -o /dev/null -w '%{http_code}' https://YOUR_DOMAIN/pair)" = 400
    ```
 
-Do not expose Postgres, Redis, port 8080, or port 9102 publicly.
+Do not expose Postgres, Redis, pairing port 5000, health port 8080, or metrics
+port 9102 publicly.
 
 ## Cloudflare R2 storage
 

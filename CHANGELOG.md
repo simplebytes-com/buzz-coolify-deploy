@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-08-13
+
+- Added the official ephemeral `buzz-pair-relay` sidecar required for NIP-AB
+  mobile device pairing.
+- Advertised `wss://<relay-domain>/pair` through the main relay's NIP-11
+  metadata.
+- Added an exact, high-priority Traefik `/pair` route to the auth-free sidecar
+  while keeping its port private.
+- Added deployment validation and operator documentation for the pairing path.
+
 ## 2026-07-30
 
 - Added a Git-backed Coolify Compose deployment for Buzz Relay.

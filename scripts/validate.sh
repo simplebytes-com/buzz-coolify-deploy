@@ -28,6 +28,11 @@ grep -q '/dev/tcp/127.0.0.1/8080' "$compose_file"
 grep -Eq '\$\{BUZZ_IMAGE_TAG:-(main|sha-[0-9a-f]{7})\}' "$compose_file"
 grep -q 'BUZZ_S3_ENDPOINT: ${BUZZ_S3_ENDPOINT:?Set BUZZ_S3_ENDPOINT}' "$compose_file"
 grep -q 'BUZZ_S3_REGION: ${BUZZ_S3_REGION:-auto}' "$compose_file"
+grep -q 'BUZZ_PAIRING_RELAY_URL: "wss://${BUZZ_DOMAIN:?Set BUZZ_DOMAIN}/pair"' "$compose_file"
+grep -q 'entrypoint: \["/usr/local/bin/buzz-pair-relay"\]' "$compose_file"
+grep -q '/dev/tcp/127.0.0.1/5000' "$compose_file"
+grep -Fq 'Path(`/pair`)' "$compose_file"
+grep -q 'loadbalancer.server.port=5000' "$compose_file"
 
 if grep -Eq '^[[:space:]]+minio(-init)?:' "$compose_file"; then
   echo "Production object storage must use the external S3-compatible provider." >&2
