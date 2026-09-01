@@ -7,6 +7,15 @@
 - Documented the backup-first update and rollback procedure.
 - Audited the live deployment before upgrade: PostgreSQL, Git, Redis, and
   container-state backups were verified before replacing either Buzz process.
+- Deployed revision `571c190` to `buzz.nutrified.pl`; automatic database
+  migrations completed and both the relay and pairing sidecar became healthy
+  without restarts, errors, or warnings.
+- Verified public liveness/readiness, the main relay's NIP-42 `AUTH` challenge,
+  the pairing relay's auth-free WebSocket handshake, and an authenticated R2
+  write/read/delete cycle with cleanup.
+- Recorded that the legacy origin is no longer listed by the current Coolify
+  control plane; the running application remains recoverable from its server
+  Compose state and the verified pre-upgrade backup.
 
 ## 2026-08-13
 
