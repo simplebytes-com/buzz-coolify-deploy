@@ -16,10 +16,10 @@ services:
     exclude_from_hc: true
 
   buzz:
-    # Tracks Block's official Buzz main image. Set BUZZ_IMAGE_TAG to an
-    # immutable sha-xxxxxxx tag in Coolify if a temporary production pin is
-    # preferred.
-    image: ghcr.io/block/buzz:${BUZZ_IMAGE_TAG:-main}
+    # Production is pinned to the reviewed upstream revision below. Advance
+    # this SHA deliberately after backup and smoke testing; BUZZ_IMAGE_TAG can
+    # still provide a temporary rollback override in Coolify.
+    image: ghcr.io/block/buzz:${BUZZ_IMAGE_TAG:-sha-571c190}
     pull_policy: always
     environment:
       BUZZ_BIND_ADDR: 0.0.0.0:3000
@@ -82,7 +82,9 @@ services:
   # the authenticated relay above. The official image already ships this
   # separate no-auth, no-persistence binary.
   pair:
-    image: ghcr.io/block/buzz:${BUZZ_IMAGE_TAG:-main}
+    # Keep the pairing sidecar on exactly the same reviewed Buzz revision as
+    # the authenticated relay.
+    image: ghcr.io/block/buzz:${BUZZ_IMAGE_TAG:-sha-571c190}
     pull_policy: always
     entrypoint: ["/usr/local/bin/buzz-pair-relay"]
     environment:

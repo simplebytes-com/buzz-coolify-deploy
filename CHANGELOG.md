@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-01
+
+- Pinned the relay and pairing sidecar to reviewed upstream revision
+  `571c190` instead of following the moving `main` tag.
+- Documented the backup-first update and rollback procedure.
+- Audited the live deployment before upgrade: PostgreSQL, Git, Redis, and
+  container-state backups were verified before replacing either Buzz process.
+
 ## 2026-08-13
 
 - Added the official ephemeral `buzz-pair-relay` sidecar required for NIP-AB

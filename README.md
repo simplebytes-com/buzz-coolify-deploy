@@ -4,7 +4,7 @@ This repository deploys Buzz Relay as a Git-backed Docker Compose application
 on Coolify. It deliberately does not fork Buzz:
 
 - Buzz runs from Block's published `ghcr.io/block/buzz` image.
-- The image tracks Block's official `main` tag by default.
+- The image is pinned to a reviewed immutable `sha-...` tag.
 - This repository owns only deployment policy and the temporary Coolify fixes.
 - No GitHub Actions or local Buzz build is required.
 
@@ -103,20 +103,22 @@ generate arbitrary values for an external R2 bucket.
 
 ## Updating Buzz
 
-No GitHub Actions are used. The Compose file tracks
-`ghcr.io/block/buzz:main` and sets `pull_policy: always`.
+No GitHub Actions are used. The Compose file pins an immutable upstream
+`sha-...` tag and sets `pull_policy: always`.
 
 To update:
 
-1. Open the Buzz application in Coolify.
-2. Click **Redeploy**.
-3. Coolify pulls the current official `main` image and recreates the Buzz
-   container. The persistent volumes and stable secrets remain unchanged.
-4. Re-run the liveness/readiness checks and connect once from Buzz Desktop.
+1. Back up PostgreSQL and the persistent Git and Redis volumes.
+2. Review the candidate Buzz revision and confirm its `sha-...` GHCR tag.
+3. Update both image defaults in `docker-compose.yaml` to that same tag.
+4. Open the Buzz application in Coolify and click **Redeploy**.
+5. Re-run liveness, readiness, WebSocket AUTH, pairing, media, and client
+   connection checks.
 
-For a controlled freeze or rollback, set `BUZZ_IMAGE_TAG` in Coolify to a known
-immutable upstream tag such as `sha-63496cc`, then redeploy. Remove that
-override to resume tracking `main`.
+For rollback, set `BUZZ_IMAGE_TAG` in Coolify to the previously deployed
+immutable tag, redeploy, and restore data only if the release introduced an
+incompatible migration. Never leave production following the moving `main`
+tag.
 
 ## Migration to Coolify's official template
 
